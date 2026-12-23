@@ -72,7 +72,23 @@ exports.handler = async (event) => {
       };
     }
 
-    await store.setJSON(BLOB_KEY, payload);
+    if (!payload.length) {
+      return {
+        statusCode: 400,
+        headers: { ...CORS, "Content-Type": "application/json" },
+        body: JSON.stringify({ ok: false, error: "empty works array refused" }),
+      };
+    }
+
+    try {
+      await store.setJSON(BLOB_KEY, payload);
+    } catch (err) {
+      return {
+        statusCode: 500,
+        headers: { ...CORS, "Content-Type": "application/json" },
+        body: JSON.stringify({ ok: false, error: "storage failed" }),
+      };
+    }
 
     return {
       statusCode: 200,
