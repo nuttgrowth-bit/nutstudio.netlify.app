@@ -942,7 +942,7 @@ html[dir="rtl"] *{
    There's more here.
   </div>
 
-<button type="button" class="adm-open" id="admOpen">✎ لوحة الأعمال</button>
+<button type="button" class="adm-open" id="admOpen" style="display:none">✎ لوحة الأعمال</button>
 <div class="adm" id="adm" role="dialog" aria-modal="true" aria-label="لوحة الأعمال">
   <div class="adm-top">
     <h2>لوحة الأعمال · NUT-BUILD-2026-08-13-D</h2>
@@ -1770,10 +1770,11 @@ btn.addEventListener("click", () => flyOpen(row));
       }
       admOpenBtn.addEventListener("click",()=>admShow(true));
 
-      /* إخفاء مدخل اللوحة عن الزوار — ويعود بـ Shift + A */
+      /* مدخل اللوحة مخفي عن الزوار افتراضيًا — يظهر لحسن فقط
+         عبر #admin أو Shift + A، ويبقى ظاهرًا على جهازه بعدها */
       const ADM_HIDE="nut.adm.hidden";
-      let admHidden=false;
-      try{ admHidden = localStorage.getItem(ADM_HIDE)==="1"; }catch(e){}
+      let admHidden=true;
+      try{ admHidden = localStorage.getItem(ADM_HIDE)!=="0"; }catch(e){}
       function admSyncEntry(){
         admOpenBtn.style.display = admHidden ? "none" : "";
       }
