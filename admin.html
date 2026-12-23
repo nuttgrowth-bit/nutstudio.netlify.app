@@ -91,7 +91,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
     <button class="btn" id="importBtn">استيراد JSON</button>
     <button class="btn" id="exportBtn">تصدير JSON</button>
     <button class="btn primary" id="addBtn">+ إضافة عمل</button>
-    <button class="btn primary" id="saveBtn">حفظ التغييرات</button>
+    <button class="btn primary" id="saveBtn">حفظ ونشر</button>
     <input id="jsonFile" type="file" accept=".json,application/json" hidden>
   </div>
 </header>
@@ -409,7 +409,30 @@ function readFile(file,cb){
 }
 
 document.getElementById("addBtn").onclick=()=>{LIVE.push(NEW());render();document.querySelectorAll(".project")[LIVE.length-1]?.classList.add("open");toast("تمت إضافة عمل")};
-document.getElementById("saveBtn").onclick=persist;
+/* النشر المباشر: نفس آلية لوحة الأعمال داخل الموقع (/api/works) */
+const ADMIN_KEY_STORAGE="nut.admin.key";
+async function publish(){
+  if(!persist())return;
+  let key=localStorage.getItem(ADMIN_KEY_STORAGE);
+  if(!key){
+    key=prompt("كلمة مرور النشر (تُحفظ بهذا الجهاز فقط):");
+    if(!key){toast("حُفظ بهذا الجهاز فقط — النشر أُلغي");return}
+  }
+  const btn=document.getElementById("saveBtn"),prev=btn.textContent;
+  btn.disabled=true;btn.textContent="..جارِ النشر";
+  try{
+    const res=await fetch("/api/works",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":key},body:JSON.stringify(LIVE)});
+    if(res.status===401){localStorage.removeItem(ADMIN_KEY_STORAGE);alert("كلمة المرور غلط. حاول مرة ثانية.")}
+    else if(!res.ok){alert("تعذّر النشر — التعديلات محفوظة بهذا الجهاز فقط حتى الآن.")}
+    else{localStorage.setItem(ADMIN_KEY_STORAGE,key);toast("✅ نُشر على الموقع مباشرة — يظهر لكل الزوار الآن")}
+  }catch(e){alert("تعذّر النشر، تحقق من الاتصال — التعديلات محفوظة بهذا الجهاز فقط حتى الآن.")}
+  btn.disabled=false;btn.textContent=prev;
+}
+document.getElementById("saveBtn").onclick=publish;
+/* البدء من النسخة المنشورة فعليًا حتى لا تُستبدل ببيانات محلية قديمة */
+fetch("/api/works").then(r=>r.json()).then(p=>{
+  if(Array.isArray(p)&&p.length){LIVE=normalise(p);render();document.getElementById("status").textContent="المشاريع: "+LIVE.length+" · محمّلة من الموقع المنشور"}
+}).catch(()=>{});
 document.getElementById("openSite").onclick=()=>location.href="index.html";
 document.getElementById("exportBtn").onclick=()=>{const b=new Blob([JSON.stringify(LIVE,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nut-works.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("jsonFile").click();
