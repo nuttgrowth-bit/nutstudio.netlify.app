@@ -4,7 +4,7 @@
 // POST -> replaces the published works array (requires x-admin-key header
 //         matching the ADMIN_KEY environment variable set in Netlify).
 
-const { getStore } = require("@netlify/blobs");
+const { getStore, connectLambda } = require("@netlify/blobs");
 
 const STORE_NAME = "nut-works";
 const BLOB_KEY = "works";
@@ -20,6 +20,7 @@ exports.handler = async (event) => {
     return { statusCode: 204, headers: CORS, body: "" };
   }
 
+  connectLambda(event);
   const store = getStore(STORE_NAME);
 
   if (event.httpMethod === "GET") {
