@@ -13,3 +13,9 @@
   to = "/.netlify/functions/ai-assist"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/nut-website.html"
+  to = "/"
+  status = 301
+  force = true

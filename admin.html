@@ -91,7 +91,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
     <button class="btn" id="importBtn">استيراد JSON</button>
     <button class="btn" id="exportBtn">تصدير JSON</button>
     <button class="btn primary" id="addBtn">+ إضافة عمل</button>
-    <button class="btn primary" id="saveBtn">حفظ ونشر</button>
+    <button class="btn primary" id="saveBtn" disabled>حفظ ونشر</button>
     <input id="jsonFile" type="file" accept=".json,application/json" hidden>
   </div>
 </header>
@@ -102,6 +102,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
   </section>
   
 <section class="cms-shell" id="visualCms">
+  <div style="padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(215,255,63,.08);color:#e8e8df;line-height:1.9;font-size:13px">⚠️ تنبيه: إعدادات Visual CMS في هذا القسم تُحفظ على هذا الجهاز فقط (localStorage) ولا تُنشر على الموقع بعد، فلا تظهر للزوار. اللي ينشر فعليًا هو قسم الأعمال بالأسفل عبر زر «حفظ ونشر».</div>
   <div class="cms-tabs">
     <button class="cms-tab active" data-cms-tab="pages">الموقع</button>
     <button class="cms-tab" data-cms-tab="type">الخطوط والهوية</button>
@@ -413,6 +414,8 @@ document.getElementById("addBtn").onclick=()=>{LIVE.push(NEW());render();documen
 const ADMIN_KEY_STORAGE="nut.admin.key";
 async function publish(){
   if(!persist())return;
+  const body=JSON.stringify(LIVE);
+  if(new Blob([body]).size > 5.5*1024*1024){alert("حجم البيانات كبير على النشر (أكثر من ٥٫٥ ميغابايت) — غالبًا بسبب الصور أو الفيديو. صغّر الوسائط أو احذف بعضها ثم حاول مرة ثانية.\nالتعديلات محفوظة بهذا الجهاز فقط حتى الآن.");return}
   let key=localStorage.getItem(ADMIN_KEY_STORAGE);
   if(!key){
     key=prompt("كلمة مرور النشر (تُحفظ بهذا الجهاز فقط):");
@@ -421,7 +424,7 @@ async function publish(){
   const btn=document.getElementById("saveBtn"),prev=btn.textContent;
   btn.disabled=true;btn.textContent="..جارِ النشر";
   try{
-    const res=await fetch("/api/works",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":key},body:JSON.stringify(LIVE)});
+    const res=await fetch("/api/works",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":key},body});
     if(res.status===401){localStorage.removeItem(ADMIN_KEY_STORAGE);alert("كلمة المرور غلط. حاول مرة ثانية.")}
     else if(!res.ok){alert("تعذّر النشر — التعديلات محفوظة بهذا الجهاز فقط حتى الآن.")}
     else{localStorage.setItem(ADMIN_KEY_STORAGE,key);toast("✅ نُشر على الموقع مباشرة — يظهر لكل الزوار الآن")}
@@ -429,10 +432,19 @@ async function publish(){
   btn.disabled=false;btn.textContent=prev;
 }
 document.getElementById("saveBtn").onclick=publish;
-/* البدء من النسخة المنشورة فعليًا حتى لا تُستبدل ببيانات محلية قديمة */
-fetch("/api/works").then(r=>r.json()).then(p=>{
-  if(Array.isArray(p)&&p.length){LIVE=normalise(p);render();document.getElementById("status").textContent="المشاريع: "+LIVE.length+" · محمّلة من الموقع المنشور"}
-}).catch(()=>{});
+/* البدء من النسخة المنشورة فعليًا حتى لا تُستبدل ببيانات محلية قديمة.
+   نفس سلسلة الموقع: /api/works ثم works.json، وزر النشر مقفل لين يخلص التحميل */
+(async()=>{
+  const btn=document.getElementById("saveBtn");
+  try{
+    let p=null;
+    try{ const r=await fetch("/api/works",{cache:"no-store"}); if(r.ok) p=await r.json(); }catch(e){}
+    if(!Array.isArray(p)||!p.length){
+      try{ const r=await fetch("./works.json",{cache:"no-store"}); if(r.ok) p=await r.json(); }catch(e){}
+    }
+    if(Array.isArray(p)&&p.length){LIVE=normalise(p);render();document.getElementById("status").textContent="المشاريع: "+LIVE.length+" · محمّلة من الموقع المنشور"}
+  }finally{ btn.disabled=false; }
+})();
 document.getElementById("openSite").onclick=()=>location.href="index.html";
 document.getElementById("exportBtn").onclick=()=>{const b=new Blob([JSON.stringify(LIVE,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nut-works.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("jsonFile").click();
