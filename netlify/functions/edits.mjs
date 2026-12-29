@@ -88,6 +88,8 @@ export default async (req) => {
     return say(200, { ok: true, id });
   }
   if (body && body.check === true) return say(200, { ok: true });
+  if (body && body.type === true) return say(200, { key: await admin().get("type") });   // the key to f/type.bin, for the owner's browser
+  if (body && /^[\w-]{43}$/.test(body.type || "")) { await admin().set("type", body.type); return say(200, { ok: true }); }
   if (!body || typeof body.id !== "string" || !ID.test(body.id)) return say(400, { ok: false, error: "id" });
   const key = encodeURIComponent(body.id);
   if (body.v === null) await store.delete(key);

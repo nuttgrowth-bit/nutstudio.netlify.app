@@ -32,6 +32,8 @@ export async function onRequestPost({ request, env }) {
     return say(200, { ok: true, id });
   }
   if (body && body.check === true) return say(200, { ok: true });
+  if (body && body.type === true) return say(200, { key: await env.WORKS_KV.get("type") });
+  if (body && /^[\w-]{43}$/.test(body.type || "")) { await env.WORKS_KV.put("type", body.type); return say(200, { ok: true }); }
   if (!body || typeof body.id !== "string" || !ID.test(body.id)) return say(400, { ok: false, error: "id" });
   await env.NUT_DB.prepare("CREATE TABLE IF NOT EXISTS edits (id TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
   if (body.v === null) await env.NUT_DB.prepare("DELETE FROM edits WHERE id = ?").bind(body.id).run();

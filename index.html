@@ -37,8 +37,8 @@ header a{pointer-events:auto;display:flex;align-items:center;min-height:44px}hea
 <section id="write" class="wh" data-ink="#0B0B0C"><h2 class="say" data-say="*nktb mhtw ybr" data-hold></h2><div class="old" id="old" aria-hidden="true"></div></section>
 
 <style>
-.pick{display:grid;grid-template-columns:repeat(9,1fr);gap:clamp(12px,2vw,30px);padding:0 var(--m) clamp(64px,11vh,140px)}.pick svg{width:100%;height:auto;overflow:visible;cursor:pointer;color:var(--k);transition:color .35s}.pick g,.pick path{transition:transform .55s cubic-bezier(.3,1.35,.5,1);fill:currentColor;stroke:currentColor;stroke-width:4}
-.pick g{transform:translateX(42.5px)}.pick path+path{transform:translateX(-85px)}.pick .me{color:var(--vi)}.pick .me g,.pick .me path+path{transform:none}
+.pick{display:grid;grid-template-columns:repeat(9,1fr);gap:clamp(12px,2vw,30px);padding:0 var(--m) clamp(64px,11vh,140px)}.pick svg{width:100%;height:auto;overflow:visible;cursor:pointer;color:var(--c);transition:color .35s}.pick g,.pick path{transition:transform .55s cubic-bezier(.3,1.35,.5,1);fill:currentColor;stroke:currentColor;stroke-width:4}
+.pick g{transform:translateX(42.5px)}.pick path+path{transform:translateX(-85px)}.pick .me{color:var(--hi,var(--vi))}.pick .me g,.pick .me path+path{transform:none}
 @media(max-width:760px){.pick{grid-template-columns:repeat(5,1fr)}.pick svg:nth-child(n+21){display:none}}
 </style>
 <section id="ideas" class="li" data-ink="#0B0B0C"><h2 class="say" data-say="nbtk *afkr jdda"></h2><div class="pick" id="pick" aria-hidden="true"></div></section>
@@ -59,7 +59,7 @@ header a{pointer-events:auto;display:flex;align-items:center;min-height:44px}hea
 <section id="social" class="li" data-ink="#0B0B0C"><h2 class="say" data-say="nbn lhd *nbra"></h2><div class="phones"><div class="ph" style="--g:#fff"><div><img class="t" src="a/igt.webp" alt=""><div class="f" tabindex="0" aria-label="انستقرام نت" data-roll><img data-img="ig" src="a/ig.webp" alt="منشورات نت في انستقرام" style="margin-top:25%"></div><img class="n" src="a/igb.webp" alt=""></div></div><div class="ph" style="--g:#000"><div><img class="t" src="a/xt.webp" alt=""><div class="f" tabindex="0" aria-label="إكس نت" data-roll><img data-img="x" src="a/x.webp" alt="منشورات نت في إكس" style="margin-top:26%"></div><img class="n" src="a/xb.webp" alt=""></div></div></div></section>
 
 <style>
-#build .cmp{position:relative;margin:0 var(--m) clamp(56px,9vh,120px);aspect-ratio:1440/1500;max-height:none;overflow:hidden;touch-action:pan-y;cursor:ew-resize;border:2px solid #fff;direction:ltr}
+#build .cmp{position:relative;margin:0 var(--m) clamp(56px,9vh,120px);aspect-ratio:1440/1500;max-height:none;overflow:hidden;touch-action:pan-y;cursor:ew-resize;border:2px solid var(--c);direction:ltr}
 @media(min-width:900px){#build .cmp{max-width:1180px;margin-inline:auto;aspect-ratio:1440/940}}
 #build .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}#real{clip-path:inset(0 0 0 var(--x,50%))}
 #build input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}#build i{position:absolute;inset-block:0;left:var(--x,50%);width:4px;margin-left:-2px;background:var(--li);pointer-events:none}#build i::after{content:"";position:absolute;top:min(50%,46vh);left:50%;width:44px;height:44px;margin:-22px;background:var(--k);border:4px solid var(--li)}#build input:focus-visible~i{outline:3px solid #fff}
@@ -69,6 +69,7 @@ header a{pointer-events:auto;display:flex;align-items:center;min-height:44px}hea
 <style>
 #shoot .st{position:relative;height:100svh;min-height:560px;background:var(--k);overflow:hidden}#shoot .bg{position:absolute;inset:-6%;width:112%;height:112%;max-width:none;object-fit:cover;filter:blur(28px) brightness(.5)}
 #shoot .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}@media(min-aspect-ratio:1/1){#shoot .fg{inset-inline:0;margin:auto;width:auto;aspect-ratio:4/5}}
+.mw{position:absolute;overflow:hidden;pointer-events:none}.mw[hidden]{display:none}.mw img,.mw i{position:absolute;max-width:none}.mw i{border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
 #shoot .bl{position:absolute;inset-inline:0;height:50.5%;background:#000;z-index:2;transform:scaleY(0)}#shoot .bl:nth-of-type(1){top:0;transform-origin:top}#shoot .bl:nth-of-type(2){bottom:0;transform-origin:bottom}#shoot .st.c .bl{animation:bl .17s linear}@keyframes bl{25%,55%{transform:scaleY(1)}}
 #snap{position:absolute;z-index:3;bottom:clamp(28px,6vh,60px);left:50%;translate:-50% 0;width:88px;height:88px;border-radius:50%;border:6px solid #fff}#snap::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;transition:transform .12s}#snap:active::after{transform:scale(.86)}
 </style>
@@ -78,20 +79,20 @@ header a{pointer-events:auto;display:flex;align-items:center;min-height:44px}hea
 .reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,18px);max-width:1240px;margin:0 auto;padding:0 var(--m) clamp(56px,9vh,120px)}.reel video{width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--k)}
 @media(max-width:700px){.reel{grid-template-columns:1fr 1fr}.reel video:first-child{grid-column:span 2}}
 </style>
-<section id="move" class="vi" data-ink="#fff"><h2 class="say" data-say="nrsm *hrka nzf"></h2><div class="reel"><video data-img="v0" src="a/move.mp4" muted loop playsinline preload="metadata" aria-label="صور الهوية تتحرك"></video><video data-img="v1" src="a/draw.mp4" muted loop playsinline preload="metadata" aria-label="رسم الشعار"></video><video data-img="v2" src="a/think.mp4" muted loop playsinline preload="metadata" aria-label="الانزياح يتحرك"></video></div></section>
+<section id="move" class="vi" data-ink="#fff"><h2 class="say" data-say="nrsm *hrka nzf"></h2><div class="reel" id="reel"></div></section>
 
-<style>#sound .w{position:relative;height:min(92svh,150vw);min-height:420px}#sound canvas{position:absolute;inset:0;width:100%;height:100%}#play{position:absolute;inset:0;margin:auto;width:min(56vw,400px);height:min(56vw,400px);border-radius:50%}#play:focus-visible{outline-color:var(--k)}</style>
+<style>#sound .w{position:relative;height:min(92svh,150vw);min-height:420px}#sound canvas{color:var(--c);position:absolute;inset:0;width:100%;height:100%}#play{position:absolute;inset:0;margin:auto;width:min(56vw,400px);height:min(56vw,400px);border-radius:50%}#play:focus-visible{outline-color:var(--k)}</style>
 <section id="sound" class="li" data-ink="#0B0B0C"><h2 class="say" data-say="nsna lalm *swt"></h2><div class="w"><canvas id="rings" aria-hidden="true"></canvas><button id="play" aria-label="شغّل نغمة الشعار"></button></div></section>
 
-<style>#manage .say{padding-block:clamp(96px,18vh,200px)}</style>
+<style>:is(#manage,.txt) .say{padding-block:clamp(96px,18vh,200px)}.wide{position:relative;height:min(100svh,150vw);min-height:380px}.wide>*{width:100%;height:100%;object-fit:cover}</style>
 <section id="manage" class="kk" data-ink="#fff"><h2 class="say" data-say="*sdra shwy smwq stws"></h2></section>
 
 <style>
-.go{display:flex;gap:clamp(28px,4vw,52px);justify-content:center;padding:clamp(8px,2vh,24px) var(--m) clamp(56px,10vh,110px)}.go a{display:grid;place-items:center;width:64px;height:64px;color:#fff;transition:color .25s}.go a:hover{color:var(--li)}.go svg{width:42px;height:42px}.go path{fill:currentColor}
+.go{display:flex;gap:clamp(28px,4vw,52px);justify-content:center;padding:clamp(8px,2vh,24px) var(--m) clamp(56px,10vh,110px)}.go a{display:grid;place-items:center;width:64px;height:64px;color:var(--c);transition:color .25s}.go a:hover{opacity:.6}.go svg{width:42px;height:42px}.go path{fill:currentColor}
 </style>
 <section id="contact" class="vi" data-ink="#fff"><h2 class="say" data-say="*twsl mna"></h2><div class="go"><a data-link="wa" target="_blank" rel="noopener" href="https://wa.me/966534243929" aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.300-2.900c-.2-.4.2-.4.7-1.300.1-.2 0-.3 0-.4l-.7-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.200s.9 2.500 1.100 2.700c.1.2 1.900 2.900 4.500 4 1.700.7 2.300.8 3.200.6.5-.1 1.400-.6 1.600-1.100.2-.6.2-1 .1-1.100l-.6-.3z"/></svg></a><a data-link="ig" target="_blank" rel="noopener" href="https://www.instagram.com/nutsaudi/" aria-label="انستقرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><a data-link="x" target="_blank" rel="noopener" href="https://x.com/nutsaudi" aria-label="إكس"><svg viewBox="0 0 24 24"><path d="M17.7 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L2 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.5 4.7H5.7z"/></svg></a></div></section>
 
-<style>footer{background:var(--vi);color:#fff;padding:clamp(8px,2vh,30px) var(--m) clamp(72px,12vh,130px)}.end{width:clamp(132px,12vw,180px);margin:0 auto}.end svg{width:100%;height:auto;overflow:visible}.end path{fill:currentColor}.end .say{padding:18px 0 0}
+<style>footer{--b:var(--vi);--c:#fff;background:var(--b);color:var(--c);padding:clamp(8px,2vh,30px) var(--m) clamp(72px,12vh,130px)}.end{width:clamp(132px,12vw,180px);margin:0 auto}.end svg{width:100%;height:auto;overflow:visible}.end path{fill:currentColor}.end .say{padding:18px 0 0}
 #box{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--k);padding:0}#box img{width:100%;height:100%;object-fit:contain}#box button{position:absolute;inset:0;width:100%;height:100%;outline-offset:-8px}</style>
 <footer data-ink="#fff"><div class="end"><div id="big" role="img" aria-label="nut"></div><p class="say" data-say="*ytsa athr"></p></div></footer>
 <dialog id="box"><img alt=""><button aria-label="رجوع"></button></dialog>

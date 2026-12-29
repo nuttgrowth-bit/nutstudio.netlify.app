@@ -1,8 +1,12 @@
 /* nutstudio.co: shows what was saved, and opens the edit tools at /?edit for whoever signed in at /admin */
 {
-const {E,show,ui}=EDIT,redraw=S=>{if(S.has('text'))SITE.refit();else if(S.has('hero'))SITE.hero()};
+const {E,apply,ui}=EDIT;
 const send=async(q,body,type)=>{const r=await fetch('/api/edits'+q,{method:'POST',headers:{'Content-Type':type},body});if(r.status===401)throw new Error('انتهى دخولك، ادخل من جديد');if(!r.ok)throw new Error(r.status===413?'الملف كبير':'خطأ '+r.status);return r.json()};
-const json=(id,v)=>send('',JSON.stringify({id,v}),'application/json');
-const saved=fetch('/api/edits').then(r=>r.ok?r.json():{}).then(all=>{const S=new Set;for(const id in all){const v=all[id];E[id]={v,j:JSON.stringify(v)};try{S.add(show(id,v))}catch{}}redraw(S)}).catch(()=>{});
-if(new URLSearchParams(location.search).has('edit'))saved.then(()=>send('',JSON.stringify({check:true}),'application/json')).then(()=>true,()=>{location.replace('/admin')}).then(ok=>{if(!ok)return;ui({doc:id=>({set:v=>json(id,v),delete:()=>json(id,null)})},{upload:async b=>{if(b.size>4.4e6)throw new Error('الملف أكبر من 4 ميجا');return send('?file',b,b.type)}});document.querySelector('#ed').append(Object.assign(document.createElement('button'),{textContent:'اللوحة',style:'margin-inline-start:8px',onclick:()=>location.href='/admin'}))});
+const json=o=>send('',JSON.stringify(o),'application/json');
+/* the letters are kept here locked; only the signed-in owner is given the key */
+EDIT.limit=4.4e6;
+EDIT.type=async()=>{const{key}=await json({type:true});if(!key)return null;const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),box=new Uint8Array(await(await fetch('f/type.bin')).arrayBuffer()),k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:box.subarray(0,12)},k,box.subarray(12))),n=new DataView(d.buffer).getUint32(0);return{black:d.slice(4,4+n),bold:d.slice(4+n)}};
+const saved=fetch('/api/edits').then(r=>r.ok?r.json():{}).then(all=>{for(const id in all)E[id]={v:all[id],j:JSON.stringify(all[id])};apply(Object.keys(all))}).catch(()=>{});
+if(new URLSearchParams(location.search).has('edit')){const k=(/^#type=([\w-]{43})$/.exec(location.hash)||[])[1];if(k)history.replaceState(null,'','/?edit');
+  saved.then(()=>json({check:true})).then(()=>k?json({type:k}).catch(()=>{}):0).then(()=>true,()=>{location.replace('/admin'+(k?'#type='+k:''))}).then(ok=>{if(!ok)return;ui({doc:id=>({set:v=>json({id,v}),delete:()=>json({id,v:null})})},{upload:async b=>{if(b.size>EDIT.limit)throw new Error('الملف أكبر من 4 ميجا');return send('?file',b,b.type)}});document.querySelector('#ed').append(Object.assign(document.createElement('button'),{textContent:'اللوحة',onclick:()=>location.href='/admin'}))})}
 }
