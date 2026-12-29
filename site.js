@@ -42,7 +42,6 @@ const box=$('#box');$('#grid').onclick=e=>{const b=e.target.closest('button');if
  p.onclick=e=>{const q=e.target.closest('svg');if(q){clearInterval(t);to(q);t=setInterval(next,2600)}};new IntersectionObserver(E=>{clearInterval(t);if(calm)return me||next();if(E[0].isIntersecting){if(!me)setTimeout(next,350);t=setInterval(next,1800)}},{threshold:.3}).observe(p)}
 
 /* ---- things that open, roll or play when they come into view ---- */
-new IntersectionObserver((E,o)=>E.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');o.unobserve(e.target)}}),{threshold:.22}).observe($('#talk'));
 const see=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');see.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});$$('[data-see]').forEach(e=>see.observe(e.parentElement&&e));
 const vids=new IntersectionObserver(E=>E.forEach(e=>e.isIntersecting&&!calm?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.2});$$('.reel video').forEach(v=>vids.observe(v));
 $$('[data-roll]').forEach(f=>{let mine=0,run=0,y=0;const stop=()=>mine=1;['pointerdown','wheel','touchstart','keydown'].forEach(n=>f.addEventListener(n,stop,{passive:true}));
@@ -70,8 +69,8 @@ let oldLine;{const o=$('#old');oldLine=()=>{const k=KW.old;if(!k.t){W_.sel=()=>{
  W_.sel=q=>{const f=(w+120)*q;for(const e of[$('#cr'),$('#sr')])if(e){e.setAttribute('x',b[2]+60-f);e.setAttribute('width',f)}}};oldLine();
  if(calm){o.remove();wt=1e9}else{W_.s.style.opacity=0;new IntersectionObserver((E,ob)=>{if(E[0].isIntersecting){ob.disconnect();wt=performance.now()}},{threshold:.55}).observe(W_.el)}}
 
-/* ---- contact: the answer is stretched ---- */
-const lines=()=>$$('[data-line]').forEach(e=>{const has=KW[e.dataset.line].t;e.classList.toggle('gone',!has);if(!has)return e.replaceChildren();e.replaceChildren(line(KW[e.dataset.line]));e.setAttribute('aria-label',KW[e.dataset.line].t)});lines();const pullB=$('[data-pull]');let bT=0;{const g=line(KW.hadr,0);pullB.append(g);const f=p=>{const k=KW.hadr;pullB.classList.toggle('gone',!k.t);if(!k.t)return;const flat=k.b-k.a<1,s=pullB.clientWidth-2*parseFloat(getComputedStyle(pullB).paddingLeft),z=flat?Math.min(.23,s/k.a):Math.min(.23,s*.27/1000,s/k.a),w=mix(wMin(k)*z,s,p),q=d(k,flat?0:Math.max(0,wU(k,w/z)),0,0,z),b=ink(d(k,flat?0:wU(k,s/z),0,0,z));g.setAttribute('viewBox',`${-s-0} ${b[1]} ${s} ${b[3]-b[1]}`);g.firstChild.setAttribute('d',q)};pullB.f=f;f(calm?1:0)}
+/* ---- contact ---- */
+const lines=()=>$$('[data-line]').forEach(e=>{const has=KW[e.dataset.line].t;e.classList.toggle('gone',!has);if(!has)return e.replaceChildren();e.replaceChildren(line(KW[e.dataset.line]));e.setAttribute('aria-label',KW[e.dataset.line].t)});lines();
 
 /* ---- the opening: the film's own grammar, live. a word is pulled, its stroke opens, the work is inside ---- */
 const hero=$('#hero'),hc=hero.getContext('2d'),SEQ=[['nbt',K,W,'wide','night',.5,.62],['nsmm',VI,W,'s-man','bus',.5,.52],['nbny',LI,K,'nightm','bill',.55,.1],['nswr',W,K,'crew','crew',.42,.55],['nrs',VI,W,'s-hand','wall',.5,.5],['nktb',W,K,'riyadh','ivy',.45,.45]],LEN=4.2,HI=window.HERO=[],smooth=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)};SEQ.forEach((s,i)=>{KW['h'+i]=KW[s[0]];s[0]='h'+i;HI[i]={m:{src:`a/${s[3]}.webp`},d:{src:`a/${s[4]}.webp`}}});let hw,hh,hq,him=[],hT=0,hL=0,hInk=W;
@@ -92,14 +91,13 @@ $('#skip').onclick=()=>{hT=Math.ceil((hT+.01)/LEN)*LEN};
 
 /* ---- one clock for the page ---- */
 const bar=$('#bar'),inks=$$('[data-ink]');let last=0,hv=1,fr=0;const barH=bar.offsetHeight;new IntersectionObserver(E=>hv=E[0].isIntersecting).observe(hero);
-const fitAll=()=>{hfit();says.forEach(s=>s.fit());pullB.f(calm||bT>=1?1:0)};let ww=0;addEventListener('resize',()=>{if(innerWidth!==ww){ww=innerWidth;fitAll()}else hfit()});ww=innerWidth;fitAll();
+const fitAll=()=>{hfit();says.forEach(s=>s.fit())};let ww=0;addEventListener('resize',()=>{if(innerWidth!==ww){ww=innerWidth;fitAll()}else hfit()});ww=innerWidth;fitAll();
 window.go=t=>{hT=t;hdraw(t)};
 /* what the editor may change */
 window.SITE={KW,refit(){navs();lines();oldLine();fitAll()},hero(){hfit()}};
 (function tick(n){const dt=cl((n-last)/1000||0,0,.05);last=n;if(hv){if(!calm)hT+=dt;hdraw(calm?1.2:hT)}
   const vh=innerHeight,end=innerHeight+scrollY>document.documentElement.scrollHeight-60;for(const s of says){const r=s.el.getBoundingClientRect();if(r.bottom<-80||r.top>vh+80)continue;if(calm){s.draw(1);continue}if(s===W_){if(wt<0)continue;const u=(n-wt)/1000+(KW.old.t?0:1.3);s.sel(expo(seg(u,.55,.4)));if(u>1.15){$('#old').style.opacity=0;s.s.style.opacity=1}s.draw(back(io(seg(u,1.45,.6))));continue}
     const g=end?1:smooth(cl((vh*.86-r.top-r.height*.3)/(vh*.44)));s.t+=(g-s.t)*(1-Math.exp(-dt*9));if(Math.abs(g-s.t)<.001)s.t=g;s.draw(s.t)}
-  if($('#talk').classList.contains('on')&&bT<1&&!calm){bT=Math.min(1,bT+dt/1.9);pullB.f(back(io(seg(bT*1.9,1.15,.6))))}
   if(++fr%3===0){let c=W,g='transparent';const cr=$('#contact').getBoundingClientRect();bar.classList.toggle('there',cr.top<innerHeight*.7);for(const e of inks){const r=e.getBoundingClientRect();if(r.top<=barH&&r.bottom>barH/2){c=e.dataset.ink;g=e.dataset.over!==undefined?'transparent':getComputedStyle(e).backgroundColor}}bar.style.color=c==='hero'?hInk:c;bar.style.background=g}
   requestAnimationFrame(tick)})(performance.now());
 }
