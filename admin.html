@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='38' fill='%23000'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NUT. — Visual CMS</title>
+<title>لوحة نت</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap');
-:root{--bg:#0b0b0b;--panel:#141414;--panel2:#1b1b1b;--line:#303030;--text:#f4f4f0;--muted:#8e8e88;--accent:#d7ff3f;--danger:#ff6464}
+:root{--bg:#0b0b0b;--panel:#141414;--panel2:#1b1b1b;--line:#303030;--text:#f4f4f0;--muted:#8e8e88;--accent:#B6F23C;--danger:#ff6464}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Noto Kufi Arabic",sans-serif}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;background:rgba(11,11,11,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
@@ -85,9 +85,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 </head>
 <body>
 <header class="top">
-  <div class="brand">NUT<span>.</span> <small style="font-size:10px;color:#777">ADMIN</small></div>
+  <div class="brand" style="display:flex;align-items:center;gap:12px"><svg width="34" height="34" viewBox="0 0 340 340" role="img" aria-label="نت"><g fill="currentColor"><path d="M0,170V127.5A127.5,127.5 0 0 1 255,127.5V170H170V127.5A42.5,42.5 0 0 0 85,127.5V170Z"/><path d="M85,170V212.5A127.5,127.5 0 0 0 340,212.5V170H255V212.5A42.5,42.5 0 0 1 170,212.5V170Z"/></g></svg>لوحة نت</div>
   <div class="top-actions">
-    <button class="btn" id="openSite">فتح الموقع</button><a class="btn" href="./index.html">الموقع الجديد</a>
+    <button class="btn" id="openSite">فتح الموقع</button>
     <button class="btn" id="importBtn">استيراد JSON</button>
     <button class="btn" id="exportBtn">تصدير JSON</button>
     <button class="btn primary" id="addBtn">+ إضافة عمل</button>
@@ -96,13 +96,18 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
   </div>
 </header>
 <main class="wrap">
+  <section style="background:#7A5CFF;color:#fff;border-radius:14px;padding:28px 24px;margin:0 0 28px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between">
+    <div><h2 style="margin:0 0 6px;font-size:28px">الموقع الجديد</h2><p style="margin:0;line-height:1.8">غيّر الصور والنصوص والروابط، أو احذفها، من الموقع نفسه</p></div>
+    <a href="/?edit" style="background:#B6F23C;color:#0B0B0C;font-weight:700;padding:16px 26px;border-radius:8px;text-decoration:none">عدّل الموقع</a>
+  </section>
+  <p class="note" style="font-size:14px;margin:0 0 20px">اللي تحت أدوات الموقع السابق، محفوظة مثل ما هي وما تغيّر الموقع الجديد</p>
   <section class="hero">
-    <div><h1>NUT. Visual CMS</h1><p>تحكم بصري في الموقع كاملًا: الرئيسية، الأعمال، عن NUT.، التواصل، النصوص، الخطوط، الهوية، وترتيب العناصر بالسحب والإفلات.</p></div>
+    <div><h1>لوحة نت</h1><p>تحكم بصري في الموقع كاملًا: الرئيسية، الأعمال، عن نت، التواصل، النصوص، الخطوط، الهوية، وترتيب العناصر بالسحب والإفلات.</p></div>
     <div class="status" id="status">CMS → nut.site.v1 / Works → nut.works.v1</div>
   </section>
   
 <section class="cms-shell" id="visualCms">
-  <div style="padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(215,255,63,.08);color:#e8e8df;line-height:1.9;font-size:13px">⚠️ تنبيه: إعدادات Visual CMS في هذا القسم تُحفظ على هذا الجهاز فقط (localStorage) ولا تُنشر على الموقع بعد، فلا تظهر للزوار. اللي ينشر فعليًا هو قسم الأعمال بالأسفل عبر زر «حفظ ونشر».</div>
+  <div style="padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(182,242,60,.08);color:#e8e8df;line-height:1.9;font-size:13px">⚠️ تنبيه: إعدادات Visual CMS في هذا القسم تُحفظ على هذا الجهاز فقط (localStorage) ولا تُنشر على الموقع بعد، فلا تظهر للزوار. اللي ينشر فعليًا هو قسم الأعمال بالأسفل عبر زر «حفظ ونشر».</div>
   <div class="cms-tabs">
     <button class="cms-tab active" data-cms-tab="pages">الموقع</button>
     <button class="cms-tab" data-cms-tab="type">الخطوط والهوية</button>
@@ -116,7 +121,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
         <h3>الصفحات</h3>
         <button class="cms-page active" data-page="home"><span>الرئيسية</span><small>HOME</small></button>
         <button class="cms-page" data-page="work"><span>أعمالنا</span><small>WORK</small></button>
-        <button class="cms-page" data-page="about"><span>عن NUT.</span><small>ABOUT</small></button>
+        <button class="cms-page" data-page="about"><span>عن نت</span><small>ABOUT</small></button>
         <button class="cms-page" data-page="contact"><span>تواصل معنا</span><small>CONTACT</small></button>
         <p class="cms-note">اسحب البلوكات لتغيير ترتيبها. اختر أي بلوك لتعديل النص، الخط، الحجم، المحاذاة أو إظهاره.</p>
       </aside>
@@ -147,7 +152,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
         <div class="cms-field"><label>الخط العربي</label><select id="cmsArFont"></select></div>
       </div>
       <div>
-        <div class="cms-field"><label>لون الهوية / نقطة الشعار</label><div class="cms-color"><input id="cmsAcid" type="color"><span id="cmsAcidHex">#d7ff3f</span></div></div>
+        <div class="cms-field"><label>لون الهوية</label><div class="cms-color"><input id="cmsAcid" type="color"><span id="cmsAcidHex">#B6F23C</span></div></div>
         <div class="cms-field"><label>خلفية الموقع</label><div class="cms-color"><input id="cmsBg" type="color"><span>Background</span></div></div>
         <div class="cms-field"><label>لون النص</label><div class="cms-color"><input id="cmsText" type="color"><span>Text</span></div></div>
         <div class="cms-field"><label>لون النص الثانوي</label><div class="cms-color"><input id="cmsMuted" type="color"><span>Muted</span></div></div>
@@ -156,7 +161,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 
     <div class="cms-section-title">الشعار</div>
     <div class="cms-logo-editor">
-      <div class="cms-logo-mark" id="cmsLogoPreview"><div class="nut-word">NUT<span class="nut-dot">.</span></div></div>
+      <div class="cms-logo-mark" id="cmsLogoPreview"><div class="nut-word">nut</div></div>
       <div>
         <div class="cms-field"><label>نص الشعار</label><input id="cmsLogoText" placeholder="NUT"></div>
         <div class="cms-field"><label>لون نقطة الشعار</label><div class="cms-color"><input id="cmsLogoDot" type="color"></div></div>
@@ -461,7 +466,7 @@ document.getElementById("status").textContent="المشاريع: "+LIVE.length;
   const fonts=["Thmanyah Sans","Noto Kufi Arabic","Inter","DM Sans","Manrope","Archivo","Montserrat","Poppins","Space Grotesk","Bricolage Grotesque","Playfair Display","DM Serif Display","Cormorant Garamond","Libre Baskerville","Merriweather","Source Sans 3","Work Sans","Arial","Helvetica Neue","Georgia","Times New Roman"];
   const copyDefaults={
     home:[
-      {id:"work-eyebrow",type:"text",text:{ar:"NUT. / إشارات في الثقافة",en:"NUT. / Signals in culture"},style:{size:12,weight:500,align:"center",font:"ui",visible:true}},
+      {id:"work-eyebrow",type:"text",text:{ar:"nut / إشارات في الثقافة",en:"nut / Signals in culture"},style:{size:12,weight:500,align:"center",font:"ui",visible:true}},
       {id:"work-title",type:"heading",text:{ar:"يتسع الأثر",en:"يتسع الأثر"},style:{size:64,weight:600,align:"center",font:"heading",visible:true}},
       {id:"work-description",type:"text",text:{ar:"هويات، عوالم رقمية، وتجارب تترك أثرًا.",en:"Identity, digital worlds, and experiments with a pulse."},style:{size:16,weight:400,align:"center",font:"body",visible:true}},
       {id:"work-link",type:"button",text:{ar:"اكتشف أعمالنا",en:"Explore the work"},style:{size:12,weight:600,align:"center",font:"ui",visible:true}},
@@ -472,7 +477,7 @@ document.getElementById("status").textContent="المشاريع: "+LIVE.length;
       {id:"work-note",type:"text",text:{ar:"مشاريع صنعت فرقًا.",en:"Projects with a pulse."},style:{size:15,weight:400,align:"left",font:"body",visible:true}}
     ],
     about:[
-      {id:"about-eyebrow",type:"text",text:{ar:"عن NUT.",en:"About NUT."},style:{size:12,weight:500,align:"left",font:"ui",visible:true}},
+      {id:"about-eyebrow",type:"text",text:{ar:"عن نت",en:"About NUT."},style:{size:12,weight:500,align:"left",font:"ui",visible:true}},
       {id:"about-title",type:"heading",text:{ar:"نصنع أفكارًا لها نبض.",en:"We build يتسع الأثر"},style:{size:52,weight:600,align:"left",font:"heading",visible:true}},
       {id:"about-copy",type:"text",text:{ar:"استوديو إبداعي يعمل على الهوية، العوالم الرقمية والتجارب.",en:"A creative studio working across identity, digital worlds and experiments."},style:{size:16,weight:400,align:"left",font:"body",visible:true}}
     ],
@@ -483,7 +488,7 @@ document.getElementById("status").textContent="المشاريع: "+LIVE.length;
       {id:"contact-mail",type:"button",text:{ar:"راسلنا",en:"Email us"},style:{size:12,weight:600,align:"left",font:"ui",visible:true}}
     ]
   };
-  const defaults={version:2,language:"ar",theme:{acid:"#d7ff3f",bg:"#0a0a0a",text:"#f7f7f2",muted:"#8a8a84"},fonts:{heading:"Thmanyah Sans",body:"Thmanyah Sans",ui:"Thmanyah Sans",ar:"Thmanyah Sans"},brand:{logoText:"NUT",logoSrc:"",logoDot:"#d7ff3f"},header:{ar:"NUT.",en:"NUT.",workAr:"أعمالنا",workEn:"WORK"},footer:{ar:"NUT. — استوديو إبداعي",en:"NUT. — Creative Studio"},media:{objectFit:"cover",defaultRatio:"3/4"},controls:{buttonBorderWidth:1,buttonBorderWidthLight:1.5},pages:copyDefaults};
+  const defaults={version:2,language:"ar",theme:{acid:"#B6F23C",bg:"#0a0a0a",text:"#f7f7f2",muted:"#8a8a84"},fonts:{heading:"Thmanyah Sans",body:"Thmanyah Sans",ui:"Thmanyah Sans",ar:"Thmanyah Sans"},brand:{logoText:"NUT",logoSrc:"",logoDot:"#B6F23C"},header:{ar:"nut",en:"nut",workAr:"أعمالنا",workEn:"WORK"},footer:{ar:"nut creative studio",en:"nut creative studio"},media:{objectFit:"cover",defaultRatio:"3/4"},controls:{buttonBorderWidth:1,buttonBorderWidthLight:1.5},pages:copyDefaults};
   let state=loadState(), currentPage="home", selectedId=null, dragFrom=null;
 
   function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -595,7 +600,7 @@ document.getElementById("status").textContent="المشاريع: "+LIVE.length;
     document.getElementById("cmsAcid").value=state.theme.acid;document.getElementById("cmsBg").value=state.theme.bg;document.getElementById("cmsText").value=state.theme.text;document.getElementById("cmsMuted").value=state.theme.muted;
     document.getElementById("cmsAcidHex").textContent=state.theme.acid;
     document.getElementById("cmsLogoText").value=state.brand.logoText||"NUT";document.getElementById("cmsLogoDot").value=state.brand.logoDot||state.theme.acid;document.getElementById("cmsLogoSrc").value=state.brand.logoSrc||"";
-    document.getElementById("cmsHeaderAr").value=state.header.ar||"NUT.";document.getElementById("cmsHeaderEn").value=state.header.en||"NUT.";
+    document.getElementById("cmsHeaderAr").value=state.header.ar||"nut";document.getElementById("cmsHeaderEn").value=state.header.en||"nut";
     document.getElementById("cmsHeaderWorkAr").value=state.header.workAr||"أعمالنا";document.getElementById("cmsHeaderWorkEn").value=state.header.workEn||"WORK";
     document.getElementById("cmsFooterAr").value=state.footer.ar||"";document.getElementById("cmsFooterEn").value=state.footer.en||"";
     document.getElementById("cmsObjectFit").value=state.media.objectFit||"cover";document.getElementById("cmsDefaultRatio").value=state.media.defaultRatio||"3/4";document.getElementById("cmsBtnBorder").value=state.controls?.buttonBorderWidth??1;document.getElementById("cmsBtnBorderLight").value=state.controls?.buttonBorderWidthLight??1.5;

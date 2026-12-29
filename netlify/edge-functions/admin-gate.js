@@ -1,4 +1,4 @@
-// Gate for the NUT. Visual CMS (admin.html).
+// Gate for the nut admin panel (admin.html).
 // Visitors get a browser sign-in prompt; only the site owner, using the
 // same ADMIN_KEY that already protects publishing, gets through.
 // Fails closed: if ADMIN_KEY is not set, nobody gets in.
@@ -31,7 +31,7 @@ export default async (request, context) => {
   return new Response("Sign in required.", {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="NUT. admin", charset="UTF-8"',
+      "WWW-Authenticate": 'Basic realm="nut admin", charset="UTF-8"',
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex, nofollow",
     },
