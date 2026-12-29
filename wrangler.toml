@@ -1,0 +1,7 @@
+# Cloudflare Pages (nutstudio.pages.dev): the picture maker of the site's editor runs here. Netlify does not read this file.
+name = "nutstudio"
+pages_build_output_dir = "./"
+compatibility_date = "2026-10-01"
+
+[ai]
+binding = "AI"
