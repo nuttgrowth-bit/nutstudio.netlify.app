@@ -1,6 +1,6 @@
 // Cloudflare Pages: saved texts, pictures and links of the site (twin of netlify/functions/edits.mjs).
 // Bindings: NUT_DB (D1) keeps the edits, WORKS_KV keeps the pictures, ADMIN_KEY is the panel's key.
-import { same, pass } from "../_key.js";
+import { same, pass, holds } from "../_key.js";
 const KINDS = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]);
 const ID = /^[a-z]-#?[A-Za-z0-9_-]{1,40}$/;
 const say = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -12,7 +12,15 @@ export async function onRequestGet({ env }) {
   } catch { return say(200, {}); }   // nothing saved yet
 }
 export async function onRequestPost({ request, env }) {
-  if (!(await same(request.headers.get("x-admin-key"), env.ADMIN_KEY))) return say(401, { ok: false, error: "unauthorized" });
+  const json = (request.headers.get("content-type") || "").startsWith("application/json"), body = json ? await request.json().catch(() => null) : null;
+  if (body && typeof body.setup === "string") return say(410, { ok: false, error: "link" });
+  if (body && typeof body.login === "string") {
+    if (!(await same(body.login.trim(), env.ADMIN_KEY))) return say(401, { ok: false, error: "unauthorized" });
+    const ok = say(200, { ok: true });
+    ok.headers.append("Set-Cookie", await pass(env.ADMIN_KEY));
+    return ok;
+  }
+  if (!(await holds(request, env.ADMIN_KEY))) return say(401, { ok: false, error: "unauthorized" });
   if (new URL(request.url).searchParams.has("file")) {
     const type = (request.headers.get("content-type") || "").split(";")[0];
     if (!KINDS.has(type)) return say(415, { ok: false, error: "type" });
@@ -23,12 +31,7 @@ export async function onRequestPost({ request, env }) {
     await env.WORKS_KV.put("file/" + id, data, { metadata: { type } });
     return say(200, { ok: true, id });
   }
-  const body = await request.json().catch(() => null);
-  if (body && body.check === true) {   // the page asks before it shows the tools, and the owner gets the pass to the panel
-    const ok = say(200, { ok: true });
-    ok.headers.append("Set-Cookie", await pass(env.ADMIN_KEY));
-    return ok;
-  }
+  if (body && body.check === true) return say(200, { ok: true });
   if (!body || typeof body.id !== "string" || !ID.test(body.id)) return say(400, { ok: false, error: "id" });
   await env.NUT_DB.prepare("CREATE TABLE IF NOT EXISTS edits (id TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
   if (body.v === null) await env.NUT_DB.prepare("DELETE FROM edits WHERE id = ?").bind(body.id).run();

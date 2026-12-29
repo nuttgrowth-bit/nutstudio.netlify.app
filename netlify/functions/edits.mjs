@@ -1,19 +1,49 @@
 // netlify/functions/edits.mjs
 // Saved texts, pictures and links of the site, edited on the page itself.
 // GET  /api/edits        -> { id: value } for everything saved (public)
-// POST /api/edits        -> { id, v } saves one item, v:null puts the original back (x-admin-key)
-// POST /api/edits?file   -> the body is a picture or a clip, answers { id } (x-admin-key)
+// POST /api/edits        -> { id, v } saves one item, v:null puts the original back (owner)
+// POST /api/edits?file   -> the body is a picture or a clip, answers { id } (owner)
+// POST /api/edits        -> { login } or { setup, number } gives the browser the owner's pass
 // GET  /_blob/<id>       -> that file
 import { getStore } from "@netlify/blobs";
-import { timingSafeEqual, createHash, createHmac, randomUUID } from "node:crypto";
+import { timingSafeEqual, createHash, randomBytes, randomUUID, scryptSync } from "node:crypto";
+import pass from "../lib/pass.cjs";
 
 const KINDS = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]);
 const ID = /^[a-z]-#?[A-Za-z0-9_-]{1,40}$/;
 const say = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const sha = (s) => createHash("sha256").update(String(s)).digest();
-const owner = (req) => {
-  const key = process.env.ADMIN_KEY;
-  return !!key && timingSafeEqual(sha(req.headers.get("x-admin-key") || ""), sha(key));
+const owner = (req) => pass.holds(req.headers.get("cookie"));
+
+/* ---- the owner's secret number: chosen on /admin through a one-time link, kept only as a salted hash ---- */
+// the link carries a random token; only its hash is here, and it works once, before this date
+const SETUP = { hash: "1426d4661170cf77930ea7f9df5f97e81b747898d404fe66ed520cf69da7cf0a", until: "2027-01-01T00:00:00Z" };
+const admin = () => getStore({ name: "nut-admin", consistency: "strong" });
+const plain = (s) => String(s).trim().replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).normalize("NFC");
+const scrypt = (s, salt) => scryptSync(s, Buffer.from(salt, "hex"), 32).toString("hex");
+const signedIn = () => { const ok = say(200, { ok: true }); ok.headers.append("Set-Cookie", pass.make()); return ok; };
+// after 5 wrong tries: a minute, then twice as long each time, up to an hour. A try is counted before it is checked.
+const login = async (given) => {
+  const box = admin(), was = await box.getWithMetadata("tries", { type: "json" }), n = was ? was.data.n : 0;
+  const left = n < 5 ? 0 : was.data.t + Math.min(3600, 60 * 2 ** (n - 5)) * 1000 - Date.now();
+  if (left > 0) return say(429, { ok: false, minutes: Math.ceil(left / 60000) });
+  const { modified } = await box.setJSON("tries", { n: n + 1, t: Date.now() }, was ? { onlyIfMatch: was.etag } : { onlyIfNew: true });
+  if (!modified) return say(429, { ok: false, minutes: 1 });
+  const rec = await box.get("pass", { type: "json" });   // until a number is chosen, ADMIN_KEY itself opens the panel
+  const good = rec ? timingSafeEqual(Buffer.from(scrypt(plain(given), rec.salt)), Buffer.from(rec.hash)) : timingSafeEqual(sha(String(given).trim()), sha(process.env.ADMIN_KEY));
+  if (!good) return say(401, { ok: false, error: "unauthorized" });
+  await box.delete("tries");
+  return signedIn();
+};
+const setup = async (token, given) => {
+  const box = admin(), used = "setup-" + SETUP.hash.slice(0, 16), number = plain(given || "");
+  if (!timingSafeEqual(sha(token), Buffer.from(SETUP.hash, "hex")) || Date.now() > Date.parse(SETUP.until) || (await box.get(used))) return say(410, { ok: false, error: "link" });
+  if (number.length < 6 || number.length > 200) return say(400, { ok: false, error: "short" });
+  const salt = randomBytes(16).toString("hex");
+  await box.setJSON("pass", { salt, hash: scrypt(number, salt) });
+  await box.set(used, "1");
+  await box.delete("tries");
+  return signedIn();
 };
 
 export default async (req) => {
@@ -42,6 +72,10 @@ export default async (req) => {
     return say(200, Object.fromEntries(all.filter((x) => x[1])));
   }
   if (req.method !== "POST") return say(405, { ok: false, error: "method" });
+  if (!process.env.ADMIN_KEY) return say(503, { ok: false, error: "ADMIN_KEY is not set" });   // it signs the pass
+  const json = (req.headers.get("content-type") || "").startsWith("application/json"), body = json ? await req.json().catch(() => null) : null;
+  if (body && typeof body.login === "string") return login(body.login);
+  if (body && typeof body.setup === "string") return setup(body.setup, body.number);
   if (!owner(req)) return say(401, { ok: false, error: "unauthorized" });
 
   if (url.searchParams.has("file")) {
@@ -53,13 +87,7 @@ export default async (req) => {
     await getStore("nut-files").set(id, data, { metadata: { type } });
     return say(200, { ok: true, id });
   }
-  const body = await req.json().catch(() => null);
-  if (body && body.check === true) {   // the page asks before it shows the tools, and the owner gets the pass to the panel (read by admin-gate.js)
-    const age = 30 * 86400, t = Math.floor(Date.now() / 1000) + age, sig = createHmac("sha256", process.env.ADMIN_KEY).update("nut-panel." + t).digest("hex");
-    const ok = say(200, { ok: true });
-    ok.headers.append("Set-Cookie", `nut_panel=${t}.${sig}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`);
-    return ok;
-  }
+  if (body && body.check === true) return say(200, { ok: true });
   if (!body || typeof body.id !== "string" || !ID.test(body.id)) return say(400, { ok: false, error: "id" });
   const key = encodeURIComponent(body.id);
   if (body.v === null) await store.delete(key);

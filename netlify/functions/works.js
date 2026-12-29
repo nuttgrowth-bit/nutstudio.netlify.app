@@ -1,13 +1,14 @@
 // netlify/functions/works.js
 // Live storage for the "Works" section, backed by Netlify Blobs.
 // GET  -> returns the currently published works array (public, no auth).
-// POST -> replaces the published works array (requires x-admin-key header
-//         matching the ADMIN_KEY environment variable set in Netlify).
+// POST -> replaces the published works array (requires the owner's pass, see lib/pass.cjs).
 
 const { getStore, connectLambda } = require("@netlify/blobs");
 
 const STORE_NAME = "nut-works";
 const BLOB_KEY = "works";
+
+const { holds } = require("../lib/pass.cjs");
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -43,9 +44,8 @@ exports.handler = async (event) => {
   }
 
   if (event.httpMethod === "POST") {
-    const key = event.headers["x-admin-key"] || event.headers["X-Admin-Key"];
 
-    if (!process.env.ADMIN_KEY || key !== process.env.ADMIN_KEY) {
+    if (!holds(event.headers.cookie || event.headers.Cookie)) {
       return {
         statusCode: 401,
         headers: { ...CORS, "Content-Type": "application/json" },

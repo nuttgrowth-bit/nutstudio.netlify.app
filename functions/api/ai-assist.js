@@ -3,6 +3,7 @@
 // and translate work items between Arabic and English.
 // Requires ANTHROPIC_API_KEY (and reuses the same ADMIN_KEY as /api/works).
 
+import { holds } from "../_key.js";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -38,8 +39,7 @@ export async function onRequest(context) {
     return new Response("Method Not Allowed", { status: 405, headers: CORS });
   }
 
-  const key = request.headers.get("x-admin-key");
-  if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
+  if (!(await holds(request, env.ADMIN_KEY))) {
     return jsonResponse(401, { ok: false, error: "unauthorized" });
   }
 

@@ -1,5 +1,6 @@
 // Cloudflare Pages Function: live works storage in KV (binding WORKS_KV).
 // GET public, POST requires x-admin-key matching env ADMIN_KEY.
+import { holds } from "../_key.js";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -16,8 +17,7 @@ export async function onRequest(context) {
     });
   }
   if (request.method === "POST") {
-    const key = request.headers.get("x-admin-key");
-    if (!env.ADMIN_KEY || key !== env.ADMIN_KEY)
+    if (!(await holds(request, env.ADMIN_KEY)))
       return new Response(JSON.stringify({ ok: false }), { status: 401, headers: CORS });
     const body = await request.text();
     if (body.length > 5.5 * 1024 * 1024)

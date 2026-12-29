@@ -425,7 +425,7 @@ async function publish(){
   btn.disabled=true;btn.textContent="..جارِ النشر";
   try{
     const res=await fetch("/api/works",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":key},body});
-    if(res.status===401){localStorage.removeItem(ADMIN_KEY_STORAGE);alert("كلمة المرور غلط. حاول مرة ثانية.")}
+    if(res.status===401){localStorage.removeItem(ADMIN_KEY_STORAGE);location.reload()}
     else if(!res.ok){alert("تعذّر النشر — التعديلات محفوظة بهذا الجهاز فقط حتى الآن.")}
     else{localStorage.setItem(ADMIN_KEY_STORAGE,key);toast("✅ نُشر على الموقع مباشرة — يظهر لكل الزوار الآن")}
   }catch(e){alert("تعذّر النشر، تحقق من الاتصال — التعديلات محفوظة بهذا الجهاز فقط حتى الآن.")}

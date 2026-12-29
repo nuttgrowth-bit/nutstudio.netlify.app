@@ -1,7 +1,9 @@
 // netlify/functions/ai-assist.js
 // AI-assisted copywriting for the admin panel: suggest project titles/content
 // and translate work items between Arabic and English.
-// Requires ANTHROPIC_API_KEY (and reuses the same ADMIN_KEY as /api/works).
+// Requires ANTHROPIC_API_KEY (and the owner's pass, see lib/pass.cjs).
+
+const { holds } = require("../lib/pass.cjs");
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -38,8 +40,7 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers: CORS, body: "Method Not Allowed" };
   }
 
-  const key = event.headers["x-admin-key"] || event.headers["X-Admin-Key"];
-  if (!process.env.ADMIN_KEY || key !== process.env.ADMIN_KEY) {
+  if (!holds(event.headers.cookie || event.headers.Cookie)) {
     return jsonResponse(401, { ok: false, error: "unauthorized" });
   }
 
