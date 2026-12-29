@@ -1,6 +1,6 @@
 // Cloudflare Pages: saved texts, pictures and links of the site (twin of netlify/functions/edits.mjs).
 // Bindings: NUT_DB (D1) keeps the edits, WORKS_KV keeps the pictures, ADMIN_KEY is the panel's key.
-import { same } from "../_key.js";
+import { same, pass } from "../_key.js";
 const KINDS = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]);
 const ID = /^[a-z]-#?[A-Za-z0-9_-]{1,40}$/;
 const say = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -24,7 +24,11 @@ export async function onRequestPost({ request, env }) {
     return say(200, { ok: true, id });
   }
   const body = await request.json().catch(() => null);
-  if (body && body.check === true) return say(200, { ok: true });   // the page asks before it shows the tools
+  if (body && body.check === true) {   // the page asks before it shows the tools, and the owner gets the pass to the panel
+    const ok = say(200, { ok: true });
+    ok.headers.append("Set-Cookie", await pass(env.ADMIN_KEY));
+    return ok;
+  }
   if (!body || typeof body.id !== "string" || !ID.test(body.id)) return say(400, { ok: false, error: "id" });
   await env.NUT_DB.prepare("CREATE TABLE IF NOT EXISTS edits (id TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
   if (body.v === null) await env.NUT_DB.prepare("DELETE FROM edits WHERE id = ?").bind(body.id).run();

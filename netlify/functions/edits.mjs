@@ -5,7 +5,7 @@
 // POST /api/edits?file   -> the body is a picture or a clip, answers { id } (x-admin-key)
 // GET  /_blob/<id>       -> that file
 import { getStore } from "@netlify/blobs";
-import { timingSafeEqual, createHash, randomUUID } from "node:crypto";
+import { timingSafeEqual, createHash, createHmac, randomUUID } from "node:crypto";
 
 const KINDS = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]);
 const ID = /^[a-z]-#?[A-Za-z0-9_-]{1,40}$/;
@@ -54,7 +54,12 @@ export default async (req) => {
     return say(200, { ok: true, id });
   }
   const body = await req.json().catch(() => null);
-  if (body && body.check === true) return say(200, { ok: true });   // the page asks before it shows the tools
+  if (body && body.check === true) {   // the page asks before it shows the tools, and the owner gets the pass to the panel (read by admin-gate.js)
+    const age = 30 * 86400, t = Math.floor(Date.now() / 1000) + age, sig = createHmac("sha256", process.env.ADMIN_KEY).update("nut-panel." + t).digest("hex");
+    const ok = say(200, { ok: true });
+    ok.headers.append("Set-Cookie", `nut_panel=${t}.${sig}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`);
+    return ok;
+  }
   if (!body || typeof body.id !== "string" || !ID.test(body.id)) return say(400, { ok: false, error: "id" });
   const key = encodeURIComponent(body.id);
   if (body.v === null) await store.delete(key);

@@ -82,7 +82,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 @media(max-width:700px){.cms-logo-editor{grid-template-columns:1fr}.cms-media-tools{grid-template-columns:1fr}.cms-frame-controls{grid-template-columns:1fr 1fr}}
 
 </style>
-</head>
+<style>#visualCms{display:none}</style></head>
 <body>
 <header class="top">
   <div class="brand" style="display:flex;align-items:center;gap:12px"><svg width="34" height="34" viewBox="0 0 340 340" role="img" aria-label="نت"><g fill="currentColor"><path d="M0,170V127.5A127.5,127.5 0 0 1 255,127.5V170H170V127.5A42.5,42.5 0 0 0 85,127.5V170Z"/><path d="M85,170V212.5A127.5,127.5 0 0 0 340,212.5V170H255V212.5A42.5,42.5 0 0 1 170,212.5V170Z"/></g></svg>لوحة نت</div>
@@ -100,11 +100,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
     <div><h2 style="margin:0 0 6px;font-size:28px">الموقع الجديد</h2><p style="margin:0;line-height:1.8">غيّر الصور والنصوص والروابط، أو احذفها، من الموقع نفسه</p></div>
     <a href="/?edit" style="background:#B6F23C;color:#0B0B0C;font-weight:700;padding:16px 26px;border-radius:8px;text-decoration:none">عدّل الموقع</a>
   </section>
-  <p class="note" style="font-size:14px;margin:0 0 20px">اللي تحت أدوات الموقع السابق، محفوظة مثل ما هي وما تغيّر الموقع الجديد</p>
-  <section class="hero">
-    <div><h1>لوحة نت</h1><p>تحكم بصري في الموقع كاملًا: الرئيسية، الأعمال، عن نت، التواصل، النصوص، الخطوط، الهوية، وترتيب العناصر بالسحب والإفلات.</p></div>
-    <div class="status" id="status">CMS → nut.site.v1 / Works → nut.works.v1</div>
-  </section>
+  <section class="hero"><div><h1>أعمال محفوظة</h1><p>أعمال الموقع السابق، ما تظهر في الموقع الجديد</p></div><div class="status" id="status"></div></section>
   
 <section class="cms-shell" id="visualCms">
   <div style="padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(182,242,60,.08);color:#e8e8df;line-height:1.9;font-size:13px">⚠️ تنبيه: إعدادات Visual CMS في هذا القسم تُحفظ على هذا الجهاز فقط (localStorage) ولا تُنشر على الموقع بعد، فلا تظهر للزوار. اللي ينشر فعليًا هو قسم الأعمال بالأسفل عبر زر «حفظ ونشر».</div>
@@ -221,7 +217,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 </section>
 
 <div id="list"></div>
-  <p class="note">الإصدار الحالي يتضمن Visual CMS كاملًا للشعار والترويسة والتذييل والخطوط والصور، إضافة إلى إدارة الأعمال. ملاحظة: هذه النسخة تستخدم localStorage بالمفتاح <b>nut.works.v1</b> لتكون متوافقة مع نظام الأعمال الموجود حاليًا. عند وضع admin.html بجانب index.html على نفس نطاق GitHub Pages سيشتركان في التخزين نفسه على نفس المتصفح.</p>
 </main>
 <div class="toast" id="toast"></div>
 
