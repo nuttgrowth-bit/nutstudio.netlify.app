@@ -34,6 +34,9 @@ export async function onRequestPost({ request, env }) {
   if (!(await signed(request, raw, env).catch(() => false))) return say(request, 401, { error: "unauthorized" });
   if (!env.AI) return say(request, 503, { error: "off" });
   let q; try { q = JSON.parse(new TextDecoder().decode(raw)); } catch { return say(request, 400, { error: "json" }); }
+  return make(request, env, q);
+}
+export async function make(request, env, q) {
   const ask = String(q.prompt || "").trim().slice(0, 1200), size = (n) => Math.min(1408, Math.max(512, Math.round((+n || 1024) / 32) * 32));
   if (!ask) return say(request, 400, { error: "empty" });
   let prompt = "";
