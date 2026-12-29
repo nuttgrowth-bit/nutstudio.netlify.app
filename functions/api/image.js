@@ -21,7 +21,7 @@ async function signed(req, raw, env) {
   return crypto.subtle.verify("Ed25519", pub, bytes(sig), new TextEncoder().encode(ts + "." + sum));
 }
 
-const RULES = `You write prompts for a photographic image model, for a creative studio in Riyadh. Turn the request, in any language, into ONE English prompt of at most 90 words. Keep every detail that was asked for and invent nothing that contradicts it. Describe subject, setting, light, lens and colours concretely. Default to a realistic editorial photograph unless another style is asked for. People are Saudi by default: men in a crisp white thobe with a red-and-white shemagh or white ghutra held by a black agal, women in an elegant modest abaya; follow the request if it says otherwise. Never ask for text, letters or logos in the picture.
+const RULES = `You write prompts for a photographic image model, for a creative studio in Riyadh. Turn the request, in any language, into ONE English prompt of at most 90 words. Keep every detail that was asked for and invent nothing that contradicts it. Describe subject, setting, light, lens and colours concretely. Default to a realistic editorial photograph unless another style is asked for. People are Saudi by default: men in a crisp white thobe with a red-and-white shemagh or white ghutra held by a black agal, women in an elegant modest abaya; follow the request if it says otherwise. Saudi coffee is clear and light amber like weak tea, never milky or dark, poured from a dallah into small white porcelain finjan cups with no handles. Never ask for text, letters or logos in the picture.
 If the request is sexual or shows nudity, shows gore, demeans a group, or names or clearly describes a real person, answer with the single word REFUSE.
 Answer with the prompt alone.`;
 const MODEL = ` This picture will be cut out: exactly one person, standing, full length, the whole body from the top of the head to the shoes inside the frame with space around it, facing the camera, plain seamless light grey studio background, soft even light, nothing else in the picture.`;
@@ -34,6 +34,9 @@ export async function onRequestPost({ request, env }) {
   if (!(await signed(request, raw, env).catch(() => false))) return say(request, 401, { error: "unauthorized" });
   if (!env.AI) return say(request, 503, { error: "off" });
   let q; try { q = JSON.parse(new TextDecoder().decode(raw)); } catch { return say(request, 400, { error: "json" }); }
+  return make(request, env, q);
+}
+export async function make(request, env, q) {
   const ask = String(q.prompt || "").trim().slice(0, 1200), size = (n) => Math.min(1408, Math.max(512, Math.round((+n || 1024) / 32) * 32));
   if (!ask) return say(request, 400, { error: "empty" });
   let prompt = "";

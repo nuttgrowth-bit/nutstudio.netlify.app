@@ -6,7 +6,7 @@
 // POST /api/edits        -> { login } or { setup, number } gives the browser the owner's pass
 // GET  /_blob/<id>       -> that file
 import { getStore } from "@netlify/blobs";
-import { timingSafeEqual, createHash, randomBytes, randomUUID, scryptSync } from "node:crypto";
+import { timingSafeEqual, createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID, scryptSync, sign } from "node:crypto";
 import pass from "../lib/pass.cjs";
 
 const KINDS = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]);
@@ -35,6 +35,18 @@ const login = async (given) => {
   await box.delete("tries");
   return signedIn();
 };
+/* ---- pictures are made on Cloudflare (functions/api/image.js), which has no way to know the owner:
+   each request is signed here with a key made and kept in this store, and only its public half can be read ---- */
+const signer = async () => {
+  const box = admin();
+  let k = await box.get("signer");
+  if (!k) {
+    await box.set("signer", generateKeyPairSync("ed25519").privateKey.export({ type: "pkcs8", format: "der" }).toString("base64"), { onlyIfNew: true });
+    k = await box.get("signer");
+  }
+  return createPrivateKey({ key: Buffer.from(k, "base64"), type: "pkcs8", format: "der" });
+};
+const ticket = async (sum) => { const t = Date.now(); return `${t}.${sign(null, Buffer.from(`${t}.${sum}`), await signer()).toString("base64url")}`; };
 const setup = async (token, given) => {
   const box = admin(), used = "setup-" + SETUP.hash.slice(0, 16), number = plain(given || "");
   if (!timingSafeEqual(sha(token), Buffer.from(SETUP.hash, "hex")) || Date.now() > Date.parse(SETUP.until) || (await box.get(used))) return say(410, { ok: false, error: "link" });
@@ -66,6 +78,7 @@ export default async (req) => {
   }
 
   const store = getStore({ name: "nut-edits", consistency: "strong" });
+  if (req.method === "GET" && url.searchParams.has("pub")) return say(200, { pub: createPublicKey(await signer()).export({ type: "spki", format: "der" }).toString("base64") });
   if (req.method === "GET") {
     const { blobs } = await store.list();
     const all = await Promise.all(blobs.map(async (b) => [decodeURIComponent(b.key), await store.get(b.key, { type: "json" })]));
@@ -88,6 +101,7 @@ export default async (req) => {
     return say(200, { ok: true, id });
   }
   if (body && body.check === true) return say(200, { ok: true });
+  if (body && /^[0-9a-f]{64}$/.test(body.ticket || "")) return say(200, { ticket: await ticket(body.ticket) });
   if (body && body.type === true) return say(200, { key: await admin().get("type") });   // the key to f/type.bin, for the owner's browser
   if (body && /^[\w-]{43}$/.test(body.type || "")) { await admin().set("type", body.type); return say(200, { ok: true }); }
   if (!body || typeof body.id !== "string" || !ID.test(body.id)) return say(400, { ok: false, error: "id" });
